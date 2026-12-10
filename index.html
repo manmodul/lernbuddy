@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lernbuddy</title>
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111314" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernbuddy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#f6f6f3;--panel:#fff;--ink:#16181a;--muted:#62676d;--line:#e3e3dd;--acc:#0f766e;--acc-ink:#fff;--soft:#e6f2f0;--bad:#c2413b;--good:#15803d;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111314;--panel:#1b1e20;--ink:#eceeef;--muted:#9aa1a6;--line:#2d3134;--acc:#2bb3a3;--acc-ink:#04221f;--soft:#163230;--bad:#e5655f;--good:#3fbf6f}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 16px)}
+header{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:12px}
+h1{font-size:28px;line-height:1.1;font-weight:600;margin:0;flex:1;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.ghost{border-color:transparent;background:none;color:var(--acc);padding:0 10px}
+.danger{color:var(--bad)}
+.back{font-size:26px;width:48px;padding:0}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:16px}
+textarea{min-height:140px;resize:vertical;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.muted{color:var(--muted)}.small{font-size:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.today{display:flex;gap:24px;align-items:baseline}
+.today b{font-size:30px;display:block;line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 auto}
+.full{width:100%;margin:8px 0}
+ul{list-style:none;margin:0;padding:0}
+.cats button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;margin:8px 0;min-height:64px}
+.cats .name{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.cats .sug{grid-row:span 2;align-self:center;text-align:right;font-size:14px;color:var(--muted)}
+.cats .sug b{display:block;font-size:22px;color:var(--acc)}
+.cats .meta{font-size:14px;color:var(--muted)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+summary{padding:14px 16px;font-weight:600;cursor:pointer;min-height:48px}
+details>div{padding:0 16px 16px}
+.prompt{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:12px;margin:8px 0;max-height:180px;overflow:auto}
+.list li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list input{width:22px;min-height:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.list .q{font-weight:500;overflow-wrap:anywhere}.list .a{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.id{font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-right:6px}
+.study{display:flex;flex-direction:column;min-height:calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;text-align:left;padding:24px 20px;border-radius:20px;min-height:280px;font-size:clamp(20px,5.4vw,26px);line-height:1.35;font-weight:500}
+.card .a{border-top:1px solid var(--line);padding-top:16px;color:var(--acc);font-weight:600}
+.card .e{font-size:16px;line-height:1.5;color:var(--muted);font-weight:400}
+.card .q,.card .a,.card .e{white-space:pre-wrap;overflow-wrap:anywhere}
+.tap{font-size:14px;color:var(--muted);font-weight:400}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:0 0 12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grade button{min-height:60px;font-size:18px;font-weight:600;border:0}
+.no{background:var(--bad);color:#fff}.yes{background:var(--good);color:#fff}
+.end{text-align:center;padding:32px 16px}.end b{font-size:44px;display:block}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body>
+<main class="wrap" id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+{
+const KEY='lernbuddy-v1';
+const GAP=[0,5,20,50,120,300];// Fach 1–5: kommt nach so vielen beantworteten Karten wieder
+const NEWMAX=10,SUGMAX=50;
+const PROMPT=`Erstelle Lernkarteikarten zum folgenden Lernstoff.
+Regeln:
+- Eine Karte pro Zeile im Format: Frage | Antwort | Erklärung
+- Das Zeichen | nur als Trenner verwenden, nie im Text. Keine Zeilenumbrüche innerhalb einer Karte.
+- Kurze, eindeutige Fragen. Knappe Antworten. Erklärung in 1–3 Sätzen.
+- Keine Nummerierung, keine Überschrift.
+- Gib nur die Zeilen in einem einzigen Code-Block aus.
+- Wenn ich eine Exportliste mit IDs mitschicke: erstelle nur Fragen, die dort noch nicht vorkommen.
+- Wenn ich um eine Löschliste bitte: gib nur die IDs kommagetrennt aus, z. B. 1/4, 1/7, 1/10-1/15
+
+Lernstoff:
+`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+let S=load(),view={name:'home'},ses=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.cards))return s}catch(e){}return{cats:[],cards:[],count:0,nextCat:1,days:{}}}
+function save(){const k=dayKey();S.days={[k]:S.days[k]||{n:0,ok:0,nw:{}}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen: '+e.message)}}
+function today(){const k=dayKey();return S.days[k]||(S.days[k]={n:0,ok:0,nw:{}})}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+
+const catOf=id=>S.cats.find(c=>c.id===id);
+const inCat=id=>S.cards.filter(c=>c.cat===id);
+const overdue=l=>l.filter(c=>c.box&&c.due<=S.count);
+const fresh=l=>l.filter(c=>!c.box);
+const newLeft=id=>Math.max(0,NEWMAX-(today().nw[id]||0));
+const suggest=id=>{const l=inCat(id);return Math.min(SUGMAX,overdue(l).length+Math.min(newLeft(id),fresh(l).length))};
+const hard=()=>S.cards.filter(c=>c.wrong>=2).sort((a,b)=>b.wrong-a.wrong||a.cat-b.cat||a.n-b.n);
+const byId=(a,b)=>a.cat-b.cat||a.n-b.n;
+const kn=n=>n===1?'1 Karte':n+' Karten';
+
+// ---- Text einlesen ----
+function rows(t){return String(t||'').split(/\r?\n/).map(l=>l.trim())
+ .filter(l=>l&&!l.startsWith('```')&&!/^\|?\s*:?-{2,}/.test(l))
+ .map(l=>{if(l.length>1&&l.startsWith('|')&&l.endsWith('|'))l=l.slice(1,-1);return(l.includes('\t')?l.split('\t'):l.split('|')).map(s=>s.trim())})}
+const isId=s=>/^\d+\/\d+$/.test(s);
+function parseCards(t){const r=rows(t);return{cards:r.filter(x=>x.length>=2&&x[0]&&x[1]&&!isId(x[0])&&!/^frage$/i.test(x[0])).map(x=>({q:x[0],a:x[1],e:x.slice(2).join(' | ')})),exp:r.filter(x=>isId(x[0])).length}}
+function parseBackup(t){const num=s=>parseInt(String(s).replace(/\D/g,''),10)||0;
+ return rows(t).filter(x=>x.length>=8&&isId(x[0])).map(x=>{const[k,n]=x[0].split('/').map(Number);return{id:x[0],cat:k,n,catName:x[1],q:x[2],a:x[3],e:x[4],box:Math.min(num(x[5]),5),right:num(x[6]),wrong:num(x[7])}})}
+function parseIds(t){const ids=new Set(),bad=[];
+ for(const tok of String(t).split(/[\s,;]+/).filter(Boolean)){const m=tok.match(/^(\d+)\/(\d+)(?:-(?:(\d+)\/)?(\d+))?$/);
+  if(!m||(m[3]&&m[3]!==m[1])){bad.push(tok);continue}
+  const a=+m[2],b=m[4]?+m[4]:a,lo=Math.min(a,b),hi=Math.min(Math.max(a,b),lo+5000);
+  for(let i=lo;i<=hi;i++)ids.add(m[1]+'/'+i)}
+ return{ids:[...ids],bad}}
+const clean=s=>String(s??'').replace(/[|\r\n\t]+/g,' ').trim();
+function exportText(list){return['ID | Kategorie | Frage | Antwort | Erklärung | Fach | richtig | falsch',...list.slice().sort(byId).map(c=>[c.id,catOf(c.cat)?.name,c.q,c.a,c.e,c.box?'Fach '+c.box:'neu',c.right+' richtig',c.wrong+' falsch'].map(clean).join(' | '))].join('\n')}
+
+// ---- Daten ändern ----
+function addCards(catId,list){const c=catOf(catId);for(const x of list){S.cards.push({id:catId+'/'+c.next,cat:catId,n:c.next,q:x.q,a:x.a,e:x.e,box:0,right:0,wrong:0,due:0});c.next++}save()}
+function removeCards(ids){const set=new Set(ids);S.cards=S.cards.filter(c=>!set.has(c.id));save()}
+function confirmDelete(cards){if(!cards.length){toast('Keine Karten ausgewählt');return false}
+ const l=cards.slice(0,8).map(c=>c.id+'  '+c.q.slice(0,60)).join('\n');
+ return confirm(cards.length+' Karte(n) endgültig löschen?\n\n'+l+(cards.length>8?'\n… und '+(cards.length-8)+' weitere':''))}
+function restore(list,replace){if(replace){S.cards=[];S.cats=[]}let added=0;
+ for(const r of list){let c=catOf(r.cat);if(!c){c={id:r.cat,name:r.catName||'Kategorie '+r.cat,next:1};S.cats.push(c)}
+  c.next=Math.max(c.next,r.n+1);S.nextCat=Math.max(S.nextCat,r.cat+1);
+  if(S.cards.some(x=>x.id===r.id))continue;
+  S.cards.push({id:r.id,cat:r.cat,n:r.n,q:r.q,a:r.a,e:r.e,box:r.box,right:r.right,wrong:r.wrong,due:S.count+GAP[r.box]});added++}
+ S.cats.sort((a,b)=>a.id-b.id);save();return added}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich')}}
+async function share(t){if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copy(t)}
+
+// ---- Lernen ----
+function pick(){
+ if(ses.queue)return S.cards.find(c=>c.id===ses.queue[0])||null;
+ let pool=S.cards.filter(c=>ses.scope==null||c.cat===ses.scope);
+ if(pool.length>1)pool=pool.filter(c=>c.id!==ses.last);
+ const od=overdue(pool).sort((a,b)=>a.due-b.due);if(od.length)return od[0];
+ const nw=fresh(pool).filter(c=>ses.endless||newLeft(c.cat)>0).sort(byId);if(nw.length)return nw[0];
+ return pool.filter(c=>c.box).sort((a,b)=>a.due-b.due)[0]||null}
+function start(scope,size,queue){ses={scope,size,endless:size===Infinity,queue:queue||null,done:0,ok:0,last:null,shown:false};nextCard()}
+function nextCard(){ses.shown=false;
+ if((!ses.endless&&ses.done>=ses.size)||(ses.queue&&!ses.queue.length)){go('end');return}
+ ses.cur=pick();if(!ses.cur){go('end');return}go('study')}
+function answer(ok){if(!ses?.cur||!ses.shown)return;const c=ses.cur,t=today();
+ if(!c.box){t.nw[c.cat]=(t.nw[c.cat]||0)+1;c.box=1}
+ c.box=ok?Math.min(c.box+1,5):1;ok?c.right++:c.wrong++;
+ S.count++;c.due=S.count+GAP[c.box];t.n++;if(ok)t.ok++;
+ ses.done++;if(ok)ses.ok++;ses.last=c.id;
+ if(ses.queue){ses.queue.shift();if(!ok)ses.queue.push(c.id)}
+ save();nextCard()}
+
+// ---- Ansichten ----
+function go(name,id){view={name,id:id??view.id};render();window.scrollTo(0,0)}
+const head=(title,back)=>'<header>'+(back?'<button class="ghost back" data-a="home" aria-label="Zurück">‹</button>':'')+'<h1>'+esc(title)+'</h1></header>';
+const V={
+home(){const t=today(),all=S.cats.reduce((s,c)=>s+suggest(c.id),0),h=hard().length;
+ return head('Lernbuddy')+
+ '<div class="box today"><div><b>'+t.n+'</b><span class="muted small">heute gelernt</span></div><div><b>'+t.ok+'</b><span class="muted small">davon richtig</span></div></div>'+
+ '<button class="primary full" data-a="all"'+(all?'':' disabled')+'>Alles Fällige lernen ('+all+')</button>'+
+ (S.cats.length?'<ul class="cats">'+S.cats.map(c=>{const l=inCat(c.id);return'<li><button data-a="open" data-id="'+c.id+'"><span class="name">'+esc(c.name)+'</span><span class="sug"><b>'+suggest(c.id)+'</b>heute</span><span class="meta">'+kn(l.length)+' · '+overdue(l).length+' fällig · '+fresh(l).length+' neu</span></button></li>'}).join('')+'</ul>':'<p class="box muted">Leg deine erste Kategorie an und füge Karten hinzu.</p>')+
+ '<button class="full" data-a="newcat">+ Neue Kategorie</button>'+
+ '<div class="row" style="margin-top:16px"><button data-a="hard">Schwierige Karten ('+h+')</button><button data-a="backup">Export &amp; Backup</button></div>'},
+cat(){const c=catOf(view.id);if(!c)return V.home();const l=inCat(c.id).sort(byId),s=suggest(c.id),d=l.length?'':' disabled';
+ return head(c.name,1)+
+ '<div class="box"><p style="margin:0 0 10px">Heute empfohlen: <b>'+kn(s)+'</b></p><button class="primary full" data-a="go" data-n="'+(s||10)+'"'+d+'>'+(s?kn(s)+' lernen':'10 Karten wiederholen')+'</button>'+
+ '<div class="row"><button data-a="go" data-n="10"'+d+'>10</button><button data-a="go" data-n="25"'+d+'>25</button><button data-a="go" data-n="50"'+d+'>50</button><button data-a="go" data-n="inf"'+d+'>Ohne Ende</button></div></div>'+
+ '<details'+(l.length?'':' open')+'><summary>Karten hinzufügen</summary><div><p class="small muted">Prompt kopieren, mit deinem Lernstoff ans LLM geben, Antwort hier einfügen. Neue Karten werden nur ergänzt.</p><div class="prompt">'+esc(PROMPT)+'</div><div class="row"><button data-a="copyprompt">Prompt kopieren</button></div>'+
+ '<p><textarea id="paste" placeholder="Frage | Antwort | Erklärung" aria-label="Karten einfügen"></textarea></p><p class="small muted" id="preview"></p><button class="primary full" data-a="import" disabled id="importBtn">Karten speichern</button></div></details>'+
+ '<details><summary>Karten ('+l.length+')</summary><div><p class="small muted">Löschen per IDs, z. B. <code>'+c.id+'/4, '+c.id+'/7, '+c.id+'/10-'+c.id+'/15</code></p><div class="row"><input id="ids" placeholder="IDs zum Löschen" aria-label="IDs zum Löschen"><button class="danger" data-a="delids">Löschen</button></div>'+
+ '<ul class="list" style="margin-top:12px">'+l.map(x=>'<li><input type="checkbox" value="'+esc(x.id)+'" aria-label="'+esc(x.id)+' auswählen"><div><div class="q"><span class="id">'+esc(x.id)+'</span>'+esc(x.q)+'</div><div class="a">'+esc(x.a)+(x.box?' · Fach '+x.box:' · neu')+' · '+x.right+' richtig · '+x.wrong+' falsch</div></div></li>').join('')+'</ul>'+
+ (l.length?'<button class="danger full" data-a="delsel">Ausgewählte löschen</button>':'')+'</div></details>'+
+ '<details><summary>Export</summary><div><p class="small muted">Liste mit Lernstand – fürs LLM oder als Backup.</p><div class="row"><button data-a="copyexp">Kopieren</button><button data-a="shareexp">Teilen</button></div></div></details>'+
+ '<div class="row" style="margin-top:16px"><button data-a="rename">Umbenennen</button><button class="danger" data-a="delcat">Kategorie löschen</button></div>'},
+study(){const c=ses.cur,pct=ses.endless?0:Math.round(100*ses.done/ses.size);
+ return head(ses.queue?'Schwierige Karten':ses.scope==null?'Alles Fällige':catOf(ses.scope)?.name,1)+
+ '<div class="study"><div class="bar"><i style="width:'+pct+'%"></i></div><p class="small muted" style="margin:0 0 8px">'+(ses.done+1)+(ses.endless?'':' / '+(ses.queue?ses.done+ses.queue.length:ses.size))+' · <span class="id">'+esc(c.id)+'</span>'+(c.box?'Fach '+c.box:'neu')+'</p>'+
+ '<button class="card" data-a="flip"><span class="q">'+esc(c.q)+'</span>'+(ses.shown?'<span class="a">'+esc(c.a)+'</span>'+(c.e?'<span class="e">'+esc(c.e)+'</span>':''):'<span class="tap">Tippen zum Umdrehen</span>')+'</button>'+
+ (ses.shown?'<div class="grade"><button class="no" data-a="no">Nochmal</button><button class="yes" data-a="yes">Gewusst</button></div>':'<div class="grade"><button class="primary" style="grid-column:span 2" data-a="flip">Antwort zeigen</button></div>')+'</div>'},
+end(){const more=!ses.queue&&S.cards.some(c=>ses.scope==null||c.cat===ses.scope);
+ return head('Runde fertig',1)+'<div class="box end"><b>'+ses.ok+' / '+ses.done+'</b><p class="muted">richtig beantwortet</p></div>'+
+ (more?'<button class="primary full" data-a="more">Noch 10</button>':'')+'<button class="full" data-a="home">Fertig</button>'},
+hard(){const l=hard();return head('Schwierige Karten',1)+'<p class="muted small">Karten, die du mindestens 2-mal falsch hattest.</p>'+
+ (l.length?'<button class="primary full" data-a="drill">Diese '+l.length+' üben</button><ul class="list">'+l.map(x=>'<li><span></span><div><div class="q"><span class="id">'+esc(x.id)+'</span>'+esc(x.q)+'</div><div class="a">'+esc(catOf(x.cat)?.name)+' · '+x.wrong+'-mal falsch</div></div></li>').join('')+'</ul>':'<p class="box muted">Noch keine – gut so</p>')},
+backup(){return head('Export & Backup',1)+
+ '<div class="box"><h2>Alles exportieren</h2><p class="small muted">Alle Kategorien mit Lernstand. Speichere den Text z. B. in einer Notiz – das ist dein Backup.</p><div class="row"><button data-a="copyall">Kopieren</button><button data-a="shareall">Teilen</button></div></div>'+
+ '<div class="box"><h2>Backup einspielen</h2><p class="small muted">Exporttext einfügen. „Ergänzen“ fügt nur fehlende Karten hinzu, „Alles ersetzen“ löscht vorher alles.</p><textarea id="restore" aria-label="Backup einfügen"></textarea><p class="small muted" id="rprev"></p><div class="row"><button data-a="radd">Ergänzen</button><button class="danger" data-a="rrep">Alles ersetzen</button></div></div>'+
+ '<p class="small muted">Deine Daten liegen nur auf diesem Gerät. '+S.cards.length+' Karten, '+S.cats.length+' Kategorien.</p>'}
+};
+function render(){$('#app').innerHTML=V[view.name]()}
+
+// ---- Bedienung ----
+const A={
+home:()=>{ses=null;go('home')},
+open:b=>go('cat',+b.dataset.id),
+hard:()=>go('hard'),backup:()=>go('backup'),
+newcat:()=>{const n=prompt('Name der neuen Kategorie:');if(!n||!n.trim())return;const id=S.nextCat++;S.cats.push({id,name:n.trim(),next:1});save();go('cat',id)},
+rename:()=>{const c=catOf(view.id),n=prompt('Neuer Name:',c.name);if(n&&n.trim()){c.name=n.trim();save();render()}},
+delcat:()=>{const c=catOf(view.id),n=inCat(c.id).length;if(confirm('Kategorie „'+c.name+'“ mit '+n+' Karten endgültig löschen?')){S.cards=S.cards.filter(x=>x.cat!==c.id);S.cats=S.cats.filter(x=>x!==c);save();go('home')}},
+go:b=>start(view.id,b.dataset.n==='inf'?Infinity:+b.dataset.n),
+all:()=>start(null,S.cats.reduce((s,c)=>s+suggest(c.id),0)),
+drill:()=>{const q=hard().map(c=>c.id);start(null,q.length,q)},
+flip:()=>{ses.shown=!ses.shown;render()},
+yes:()=>answer(true),no:()=>answer(false),
+more:()=>{ses.size=ses.done+10;nextCard()},
+copyprompt:()=>copy(PROMPT),
+import:b=>{const{cards}=parseCards($('#paste').value);if(!cards.length)return;addCards(view.id,cards);toast(cards.length+' Karten gespeichert');render()},
+delids:()=>{const{ids,bad}=parseIds($('#ids').value),found=S.cards.filter(c=>ids.includes(c.id)),miss=ids.filter(i=>!found.some(c=>c.id===i));
+ const nf=miss.length||bad.length?'Nicht gefunden: '+[...bad,...miss].slice(0,12).join(', ')+(miss.length+bad.length>12?' …':''):'';
+ if(found.length&&confirmDelete(found)){removeCards(found.map(c=>c.id));render();toast(found.length+' gelöscht'+(nf?' · '+nf:''))}else if(nf)toast(nf)},
+delsel:()=>{const ids=[...document.querySelectorAll('.list input:checked')].map(i=>i.value),found=S.cards.filter(c=>ids.includes(c.id));if(confirmDelete(found)){removeCards(ids);render();toast(found.length+' gelöscht')}},
+copyexp:()=>copy(exportText(inCat(view.id))),shareexp:()=>share(exportText(inCat(view.id))),
+copyall:()=>copy(exportText(S.cards)),shareall:()=>share(exportText(S.cards)),
+radd:()=>{const l=parseBackup($('#restore').value);if(!l.length){toast('Keine Exportzeilen erkannt');return}toast(restore(l,false)+' Karten ergänzt');render()},
+rrep:()=>{const l=parseBackup($('#restore').value);if(!l.length){toast('Keine Exportzeilen erkannt');return}if(confirm('Alle '+S.cards.length+' Karten löschen und durch '+l.length+' Karten aus dem Backup ersetzen?')){restore(l,true);toast('Backup eingespielt');go('home')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b)});
+document.addEventListener('input',e=>{
+ if(e.target.id==='paste'){const{cards,exp}=parseCards(e.target.value);$('#importBtn').disabled=!cards.length;
+  $('#preview').textContent=e.target.value.trim()?(cards.length?cards.length+' Karten erkannt, z. B. „'+cards[0].q+'“':'Keine Karten erkannt. Format: Frage | Antwort | Erklärung')+(exp?' · '+exp+' Exportzeilen ignoriert (die gehören unter Backup)':''):''}
+ if(e.target.id==='restore'){const l=parseBackup(e.target.value);$('#rprev').textContent=e.target.value.trim()?l.length+' Karten erkannt':''}});
+document.addEventListener('keydown',e=>{if(view.name!=='study'||e.target.matches('input,textarea'))return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();A.flip()}else if(e.key==='1'||e.key==='ArrowLeft')answer(false);else if(e.key==='2'||e.key==='ArrowRight')answer(true)});
+window.LB={parseCards,parseBackup,parseIds,exportText};// für Selbsttest
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+}
+</script></body></html>
