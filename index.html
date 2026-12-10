@@ -142,7 +142,8 @@ function pick(){
  let pool=S.cards.filter(c=>ses.scope==null||c.cat===ses.scope);
  if(pool.length>1)pool=pool.filter(c=>c.id!==ses.last);
  const od=overdue(pool).sort((a,b)=>a.due-b.due);if(od.length)return od[0];
- const nw=fresh(pool).filter(c=>ses.endless||newLeft(c.cat)>0).sort(byId);if(nw.length)return nw[0];
+ // das 10-neue-Limit gilt nur für den Tagesvorschlag, nicht fürs Lernen
+ const nw=fresh(pool).sort(byId);if(nw.length)return nw[0];
  return pool.filter(c=>c.box).sort((a,b)=>a.due-b.due)[0]||null}
 function start(scope,size,queue){ses={scope,size,endless:size===Infinity,queue:queue||null,done:0,ok:0,last:null,shown:false};nextCard()}
 function nextCard(){ses.shown=false;
