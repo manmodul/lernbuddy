@@ -34,6 +34,9 @@ textarea{min-height:140px;resize:vertical;font:15px/1.4 ui-monospace,Menlo,Conso
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .today{display:flex;gap:24px;align-items:baseline}
 .today b{font-size:30px;display:block;line-height:1.1}
+.fach{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 12px}
+.fach div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}
+.fach b{display:block;font-size:20px;color:var(--ink);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 auto}
 .full{width:100%;margin:8px 0}
 ul{list-style:none;margin:0;padding:0}
@@ -105,7 +108,9 @@ const byId=(a,b)=>a.cat-b.cat||a.n-b.n;
 const kn=n=>n===1?'1 Karte':n+' Karten';
 
 // ---- Text einlesen ----
-function rows(t){return String(t||'').split(/\r?\n/).map(l=>l.trim())
+// iOS-Notizen und andere Apps liefern Zeilenumbrüche auch als \r oder als Unicode-Zeilentrenner
+const lines=t=>String(t||'').split(/\r\n|[\n\r\u2028\u2029\u0085]/);
+function rows(t){return lines(t).map(l=>l.trim())
  .filter(l=>l&&!l.startsWith('```')&&!/^\|?\s*:?-{2,}/.test(l))
  .map(l=>{if(l.length>1&&l.startsWith('|')&&l.endsWith('|'))l=l.slice(1,-1);return(l.includes('\t')?l.split('\t'):l.split('|')).map(s=>s.trim())})}
 const isId=s=>/^\d+\/\d+$/.test(s);
@@ -149,9 +154,10 @@ function start(scope,size,queue){ses={scope,size,endless:size===Infinity,queue:q
 function nextCard(){ses.shown=false;
  if((!ses.endless&&ses.done>=ses.size)||(ses.queue&&!ses.queue.length)){go('end');return}
  ses.cur=pick();if(!ses.cur){go('end');return}go('study')}
-function answer(ok){if(!ses?.cur||!ses.shown)return;const c=ses.cur,t=today();
+function answer(ok){if(!ses?.cur||!ses.shown)return;const c=ses.cur,t=today(),from=c.box?'Fach '+c.box:'Neu';
  if(!c.box){t.nw[c.cat]=(t.nw[c.cat]||0)+1;c.box=1}
  c.box=ok?Math.min(c.box+1,5):1;ok?c.right++:c.wrong++;
+ toast(from+' → Fach '+c.box);
  S.count++;c.due=S.count+GAP[c.box];t.n++;if(ok)t.ok++;
  ses.done++;if(ok)ses.ok++;ses.last=c.id;
  if(ses.queue){ses.queue.shift();if(!ok)ses.queue.push(c.id)}
@@ -170,6 +176,7 @@ home(){const t=today(),all=S.cats.reduce((s,c)=>s+suggest(c.id),0),h=hard().leng
  '<div class="row" style="margin-top:16px"><button data-a="hard">Schwierige Karten ('+h+')</button><button data-a="backup">Export &amp; Backup</button></div>'},
 cat(){const c=catOf(view.id);if(!c)return V.home();const l=inCat(c.id).sort(byId),s=suggest(c.id),d=l.length?'':' disabled';
  return head(c.name,1)+
+ '<div class="fach">'+[0,1,2,3,4,5].map(f=>'<div><b>'+l.filter(x=>(x.box||0)===f).length+'</b>'+(f?'Fach '+f:'Neu')+'</div>').join('')+'</div>'+
  '<div class="box"><p style="margin:0 0 10px">Heute empfohlen: <b>'+kn(s)+'</b></p><button class="primary full" data-a="go" data-n="'+(s||10)+'"'+d+'>'+(s?kn(s)+' lernen':'10 Karten wiederholen')+'</button>'+
  '<div class="row"><button data-a="go" data-n="10"'+d+'>10</button><button data-a="go" data-n="25"'+d+'>25</button><button data-a="go" data-n="50"'+d+'>50</button><button data-a="go" data-n="inf"'+d+'>Ohne Ende</button></div></div>'+
  '<details'+(l.length?'':' open')+'><summary>Karten hinzufügen</summary><div><p class="small muted">Prompt kopieren, mit deinem Lernstoff ans LLM geben, Antwort hier einfügen. Neue Karten werden nur ergänzt.</p><div class="prompt">'+esc(PROMPT)+'</div><div class="row"><button data-a="copyprompt">Prompt kopieren</button></div>'+
@@ -225,7 +232,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 document.addEventListener('input',e=>{
  if(e.target.id==='paste'){const{cards,exp}=parseCards(e.target.value);$('#importBtn').disabled=!cards.length;
   $('#preview').textContent=e.target.value.trim()?(cards.length?cards.length+' Karten erkannt, z. B. „'+cards[0].q+'“':'Keine Karten erkannt. Format: Frage | Antwort | Erklärung')+(exp?' · '+exp+' Exportzeilen ignoriert (die gehören unter Backup)':''):''}
- if(e.target.id==='restore'){const l=parseBackup(e.target.value);$('#rprev').textContent=e.target.value.trim()?l.length+' Karten erkannt':''}});
+ if(e.target.id==='restore'){const l=parseBackup(e.target.value);const n=lines(e.target.value).filter(x=>x.trim()).length;
+  $('#rprev').textContent=e.target.value.trim()?l.length+' Karten erkannt'+(l.length?'':' ('+n+' Zeilen gelesen). Erwartet pro Zeile: ID | Kategorie | Frage | Antwort | Erklärung | Fach | richtig | falsch'):''}});
 document.addEventListener('keydown',e=>{if(view.name!=='study'||e.target.matches('input,textarea'))return;
  if(e.key===' '||e.key==='Enter'){e.preventDefault();A.flip()}else if(e.key==='1'||e.key==='ArrowLeft')answer(false);else if(e.key==='2'||e.key==='ArrowRight')answer(true)});
 window.LB={parseCards,parseBackup,parseIds,exportText};// für Selbsttest
