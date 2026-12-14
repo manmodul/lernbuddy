@@ -1,5 +1,5 @@
 // Offline: erst aus dem Cache liefern, im Hintergrund aktualisieren (neue Version beim nächsten Start)
-const C='lernbuddy-v5',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+const C='lernbuddy-v6',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 // Neue Version erst übernehmen, wenn alle Dateien vollständig gespeichert sind (am HTTP-Cache vorbei)
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
