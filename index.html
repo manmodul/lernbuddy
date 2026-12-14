@@ -63,6 +63,15 @@ details>div{padding:0 16px 16px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .grade button{min-height:60px;font-size:18px;font-weight:600;border:0}
 .no{background:var(--bad);color:#fff}.yes{background:var(--good);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}.kpis .box{margin:0;font-size:14px;color:var(--muted)}
+.kpis b{display:block;font-size:28px;line-height:1.15;color:var(--ink);font-weight:600}
+.f0{background:var(--line)}.f1{background:color-mix(in srgb,var(--acc) 22%,var(--panel))}.f2{background:color-mix(in srgb,var(--acc) 40%,var(--panel))}.f3{background:color-mix(in srgb,var(--acc) 60%,var(--panel))}.f4{background:color-mix(in srgb,var(--acc) 80%,var(--panel))}.f5{background:var(--acc)}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:12px 0 8px;background:var(--line)}.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:3px}
+.hist{display:flex;align-items:flex-end;height:128px;gap:2px}.hist div{flex:1;height:100%;display:flex;align-items:flex-end}
+.hist i{display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:2px;background:color-mix(in srgb,var(--acc) 28%,var(--panel));border-radius:3px 3px 0 0;overflow:hidden}.hist b{display:block;background:var(--acc)}
+.axis{display:flex;justify-content:space-between;margin-top:4px}
+.cathead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cathead b{font-size:22px;color:var(--acc);font-weight:600}
 .end{text-align:center;padding:32px 16px}.end b{font-size:44px;display:block}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
@@ -89,11 +98,12 @@ Lernstoff:
 `;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const keyOf=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),dayKey=()=>keyOf(new Date());
 
 let S=load(),view={name:'home'},ses=null;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.cards))return s}catch(e){}return{cats:[],cards:[],count:0,nextCat:1,days:{}}}
-function save(){const k=dayKey();S.days={[k]:S.days[k]||{n:0,ok:0,nw:{}}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen: '+e.message)}}
+function save(){const lim=Date.now()-400*864e5;for(const k in S.days){const[y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)<lim)delete S.days[k]}// Verlauf ~1 Jahr behalten
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen: '+e.message)}}
 function today(){const k=dayKey();return S.days[k]||(S.days[k]={n:0,ok:0,nw:{}})}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
 
@@ -156,7 +166,7 @@ function nextCard(){ses.shown=false;
  ses.cur=pick();if(!ses.cur){go('end');return}go('study')}
 function answer(ok){if(!ses?.cur||!ses.shown)return;const c=ses.cur,t=today(),from=c.box?'Fach '+c.box:'Neu';
  if(!c.box){t.nw[c.cat]=(t.nw[c.cat]||0)+1;c.box=1}
- c.box=ok?Math.min(c.box+1,5):1;ok?c.right++:c.wrong++;
+ c.box=ok?Math.min(c.box+1,5):Math.max(1,c.box-2);ok?c.right++:c.wrong++;// falsch: 2 Fächer runter
  toast(from+' → Fach '+c.box);
  S.count++;c.due=S.count+GAP[c.box];t.n++;if(ok)t.ok++;
  ses.done++;if(ok)ses.ok++;ses.last=c.id;
@@ -173,7 +183,7 @@ home(){const t=today(),all=S.cats.reduce((s,c)=>s+suggest(c.id),0),h=hard().leng
  '<button class="primary full" data-a="all"'+(all?'':' disabled')+'>Alles Fällige lernen ('+all+')</button>'+
  (S.cats.length?'<ul class="cats">'+S.cats.map(c=>{const l=inCat(c.id);return'<li><button data-a="open" data-id="'+c.id+'"><span class="name">'+esc(c.name)+'</span><span class="sug"><b>'+suggest(c.id)+'</b>heute</span><span class="meta">'+kn(l.length)+' · '+overdue(l).length+' fällig · '+fresh(l).length+' neu</span></button></li>'}).join('')+'</ul>':'<p class="box muted">Leg deine erste Kategorie an und füge Karten hinzu.</p>')+
  '<button class="full" data-a="newcat">+ Neue Kategorie</button>'+
- '<div class="row" style="margin-top:16px"><button data-a="hard">Schwierige Karten ('+h+')</button><button data-a="backup">Export &amp; Backup</button></div>'},
+ '<div class="row" style="margin-top:16px"><button data-a="dash">Dashboard</button><button data-a="hard">Schwierige Karten ('+h+')</button><button data-a="backup">Export &amp; Backup</button></div>'},
 cat(){const c=catOf(view.id);if(!c)return V.home();const l=inCat(c.id).sort(byId),s=suggest(c.id),d=l.length?'':' disabled';
  return head(c.name,1)+
  '<div class="fach">'+[0,1,2,3,4,5].map(f=>'<div><b>'+l.filter(x=>(x.box||0)===f).length+'</b>'+(f?'Fach '+f:'Neu')+'</div>').join('')+'</div>'+
@@ -196,6 +206,20 @@ end(){const more=!ses.queue&&S.cards.some(c=>ses.scope==null||c.cat===ses.scope)
  (more?'<button class="primary full" data-a="more">Noch 10</button>':'')+'<button class="full" data-a="home">Fertig</button>'},
 hard(){const l=hard();return head('Schwierige Karten',1)+'<p class="muted small">Karten, die du mindestens 2-mal falsch hattest.</p>'+
  (l.length?'<button class="primary full" data-a="drill">Diese '+l.length+' üben</button><ul class="list">'+l.map(x=>'<li><span></span><div><div class="q"><span class="id">'+esc(x.id)+'</span>'+esc(x.q)+'</div><div class="a">'+esc(catOf(x.cat)?.name)+' · '+x.wrong+'-mal falsch</div></div></li>').join('')+'</ul>':'<p class="box muted">Noch keine – gut so</p>')},
+dash(){const all=S.cards,t=today(),rt=all.reduce((s,c)=>s+c.right,0),wr=all.reduce((s,c)=>s+c.wrong,0);
+ const pct=(a,b)=>b?Math.round(100*a/b)+' %':'–',mast=l=>l.filter(c=>c.box>=4).length;
+ const days=[...Array(30)].map((_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-29+i);return d});
+ const hist=days.map(d=>S.days[keyOf(d)]||{n:0,ok:0}),max=Math.max(1,...hist.map(x=>x.n)),sum=hist.reduce((s,x)=>s+x.n,0);
+ let st=0;const d=new Date();if(!S.days[dayKey()]?.n)d.setDate(d.getDate()-1);while(S.days[keyOf(d)]?.n){st++;d.setDate(d.getDate()-1)}
+ const dist=l=>'<div class="stack">'+[0,1,2,3,4,5].map(f=>{const k=l.filter(c=>(c.box||0)===f).length;return k?'<i class="f'+f+'" style="width:'+100*k/l.length+'%"></i>':''}).join('')+'</div>';
+ return head('Dashboard',1)+
+ '<div class="kpis"><div class="box"><b>'+st+'</b>'+(st===1?'Tag':'Tage')+' Lernserie</div><div class="box"><b>'+t.n+'</b>heute, '+pct(t.ok,t.n)+' richtig</div><div class="box"><b>'+pct(rt,rt+wr)+'</b>Trefferquote gesamt</div><div class="box"><b>'+pct(mast(all),all.length)+'</b>gemeistert (Fach 4–5)</div></div>'+
+ '<div class="box"><h2>Lernverlauf</h2><p class="small muted" style="margin:2px 0 12px">'+sum+' Karten in 30 Tagen · dunkel = richtig</p><div class="hist">'+hist.map((x,i)=>'<div title="'+days[i].getDate()+'.'+(days[i].getMonth()+1)+'.: '+x.n+' Karten, '+x.ok+' richtig"><i style="height:'+100*x.n/max+'%"><b style="height:'+(x.n?100*x.ok/x.n:0)+'%"></b></i></div>').join('')+'</div><div class="axis small muted"><span>'+days[0].getDate()+'.'+(days[0].getMonth()+1)+'.</span><span>max. '+max+'</span><span>heute</span></div></div>'+
+ '<div class="box"><h2>Fächer</h2>'+(all.length?dist(all):'<p class="muted">Noch keine Karten</p>')+'<div class="legend small muted">'+[0,1,2,3,4,5].map(f=>'<span><i class="f'+f+'"></i>'+(f?'Fach '+f:'Neu')+' '+all.filter(c=>(c.box||0)===f).length+'</span>').join('')+'</div></div>'+
+ S.cats.map(c=>{const l=inCat(c.id),h=l.filter(x=>x.wrong).sort((a,b)=>b.wrong-a.wrong).slice(0,3);
+  return'<div class="box"><div class="cathead"><h2>'+esc(c.name)+'</h2><b>'+pct(mast(l),l.length)+'</b></div><p class="small muted" style="margin:2px 0 8px">'+kn(l.length)+' · gemeistert</p>'+(l.length?dist(l):'')+
+  (h.length?'<p class="small muted" style="margin:12px 0 4px">Am schwierigsten</p><ul>'+h.map(x=>'<li class="small"><span class="id">'+esc(x.id)+'</span>'+esc(x.q)+' <span class="muted">· '+x.wrong+'× falsch</span></li>').join('')+'</ul>':'')+'</div>'}).join('')+
+ '<p class="small muted">Der Verlauf wird seit dem 14.12.2026 aufgezeichnet.</p>'},
 backup(){return head('Export & Backup',1)+
  '<div class="box"><h2>Alles exportieren</h2><p class="small muted">Alle Kategorien mit Lernstand. Speichere den Text z. B. in einer Notiz – das ist dein Backup.</p><div class="row"><button data-a="copyall">Kopieren</button><button data-a="shareall">Teilen</button></div></div>'+
  '<div class="box"><h2>Backup einspielen</h2><p class="small muted">Exporttext einfügen. „Ergänzen“ fügt nur fehlende Karten hinzu, „Alles ersetzen“ löscht vorher alles.</p><textarea id="restore" aria-label="Backup einfügen"></textarea><p class="small muted" id="rprev"></p><div class="row"><button data-a="radd">Ergänzen</button><button class="danger" data-a="rrep">Alles ersetzen</button></div></div>'+
@@ -207,7 +231,7 @@ function render(){$('#app').innerHTML=V[view.name]()}
 const A={
 home:()=>{ses=null;go('home')},
 open:b=>go('cat',+b.dataset.id),
-hard:()=>go('hard'),backup:()=>go('backup'),
+dash:()=>go('dash'),hard:()=>go('hard'),backup:()=>go('backup'),
 newcat:()=>{const n=prompt('Name der neuen Kategorie:');if(!n||!n.trim())return;const id=S.nextCat++;S.cats.push({id,name:n.trim(),next:1});save();go('cat',id)},
 rename:()=>{const c=catOf(view.id),n=prompt('Neuer Name:',c.name);if(n&&n.trim()){c.name=n.trim();save();render()}},
 delcat:()=>{const c=catOf(view.id),n=inCat(c.id).length;if(confirm('Kategorie „'+c.name+'“ mit '+n+' Karten endgültig löschen?')){S.cards=S.cards.filter(x=>x.cat!==c.id);S.cats=S.cats.filter(x=>x!==c);save();go('home')}},
